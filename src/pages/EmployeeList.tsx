@@ -26,13 +26,13 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { employeeApi } from "@/services/api";
 import { Layout } from "@/components/Layout";
-import { Employee } from "@/types";
+import { EmployeeResponse } from "@/types";
 
 export default function EmployeeList() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: employees = [], isLoading, error } = useQuery({
+  const { data: employees = [], isLoading, error } = useQuery<EmployeeResponse[]>({
     queryKey: ["employees"],
     queryFn: employeeApi.getAll,
   });
@@ -55,9 +55,12 @@ export default function EmployeeList() {
     },
   });
 
-  const getInitials = (firstName: string, lastName: string) => {
-    return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
-  };
+const getInitials = (firstName?: string, lastName?: string) => {
+  const first = firstName?.charAt(0) ?? "";
+  const last = lastName?.charAt(0) ?? "";
+  return `${first}${last}`.toUpperCase() || "?";
+};
+
 
   if (error) {
     return (
@@ -121,7 +124,7 @@ export default function EmployeeList() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {employees.map((employee: Employee) => (
+                    {employees.map((employee: EmployeeResponse) => (
                       <TableRow
                         key={employee.id}
                         className="border-border transition-colors hover:bg-accent/50"
@@ -129,14 +132,14 @@ export default function EmployeeList() {
                         <TableCell>
                           <div className="flex items-center gap-3">
                             <Avatar className="h-10 w-10">
-                              <AvatarImage src={employee.imageUrl} alt={employee.firstName} />
+                              <AvatarImage src={employee.imageUrl} alt={employee.firstname} />
                               <AvatarFallback className="bg-primary text-primary-foreground">
-                                {getInitials(employee.firstName, employee.lastName)}
+                                {getInitials(employee.firstname, employee.lastname)}
                               </AvatarFallback>
                             </Avatar>
                             <div>
                               <div className="font-medium text-foreground">
-                                {employee.firstName} {employee.lastName}
+                                {employee.firstname} {employee.lastname}
                               </div>
                               <div className="text-sm text-muted-foreground">
                                 ID: {employee.id}
@@ -147,7 +150,7 @@ export default function EmployeeList() {
                         <TableCell className="text-foreground">{employee.email}</TableCell>
                         <TableCell>
                           <span className="inline-flex items-center rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-accent-foreground">
-                            {employee.department?.name || "N/A"}
+                            {employee.departmentName || "N/A"}
                           </span>
                         </TableCell>
                         <TableCell className="text-foreground">
@@ -170,8 +173,8 @@ export default function EmployeeList() {
                                 <AlertDialogHeader>
                                   <AlertDialogTitle>Delete Employee</AlertDialogTitle>
                                   <AlertDialogDescription>
-                                    Are you sure you want to delete {employee.firstName}{" "}
-                                    {employee.lastName}? This action cannot be undone.
+                                    Are you sure you want to delete {employee.firstname}{" "}
+                                    {employee.lastname}? This action cannot be undone.
                                   </AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
