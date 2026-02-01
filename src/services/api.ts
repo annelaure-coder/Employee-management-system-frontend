@@ -1,48 +1,53 @@
-import { Employee, EmployeeFormData, Department, DepartmentFormData } from "@/types";
+import { Employee, EmployeeFormData, Department, DepartmentFormData, EmployeeResponse } from "@/types";
 
 // Configure this to point to your Spring Boot backend
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8080/api";
+const API_BASE_URL = "";
 
 async function handleResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
     const error = await response.text();
     throw new Error(error || `HTTP error! status: ${response.status}`);
   }
-  return response.json();
+  // return response.json();
+   const text = await response.text();
+  return text ? JSON.parse(text) : ({} as T);
 }
 
 // Employee API
 export const employeeApi = {
-  getAll: async (): Promise<Employee[]> => {
-    const response = await fetch(`${API_BASE_URL}/employees`);
-    return handleResponse<Employee[]>(response);
+  getAll: async (): Promise<EmployeeResponse[]> => {
+    const response = await fetch(`http://localhost:8080/api/employees`);
+    return handleResponse<EmployeeResponse[]>(response);
   },
 
-  getById: async (id: number): Promise<Employee> => {
-    const response = await fetch(`${API_BASE_URL}/employees/${id}`);
-    return handleResponse<Employee>(response);
+  getById: async (id: number): Promise<EmployeeResponse> => {
+    const response = await fetch(`http://localhost:8080/api/employees/${id}`);
+    return handleResponse<EmployeeResponse>(response);
   },
 
-  create: async (data: EmployeeFormData): Promise<Employee> => {
-    const response = await fetch(`${API_BASE_URL}/employees`, {
+  create: async (data: EmployeeFormData): Promise<EmployeeResponse> => {
+    const response = await fetch(`http://localhost:8080/api/employees`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
     });
-    return handleResponse<Employee>(response);
+    return handleResponse<EmployeeResponse>(response);
   },
 
-  update: async (id: number, data: EmployeeFormData): Promise<Employee> => {
-    const response = await fetch(`${API_BASE_URL}/employees/${id}`, {
+  update: async (
+    id: number,
+    data: EmployeeFormData
+  ): Promise<EmployeeResponse> => {
+    const response = await fetch(`http://localhost:8080/api/employees/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
     });
-    return handleResponse<Employee>(response);
+    return handleResponse<EmployeeResponse>(response);
   },
 
   delete: async (id: number): Promise<void> => {
-    const response = await fetch(`${API_BASE_URL}/employees/${id}`, {
+    const response = await fetch(`http://localhost:8080/api/employees/${id}`, {
       method: "DELETE",
     });
     if (!response.ok) {
@@ -51,20 +56,21 @@ export const employeeApi = {
   },
 };
 
+
 // Department API
 export const departmentApi = {
   getAll: async (): Promise<Department[]> => {
-    const response = await fetch(`${API_BASE_URL}/departments`);
+    const response = await fetch(`http://localhost:8080/api/departments`);
     return handleResponse<Department[]>(response);
   },
 
   getById: async (id: number): Promise<Department> => {
-    const response = await fetch(`${API_BASE_URL}/departments/${id}`);
+    const response = await fetch(`http://localhost:8080/api/departments/${id}`);
     return handleResponse<Department>(response);
   },
 
   create: async (data: DepartmentFormData): Promise<Department> => {
-    const response = await fetch(`${API_BASE_URL}/departments`, {
+    const response = await fetch(`http://localhost:8080/api/departments`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
@@ -73,7 +79,7 @@ export const departmentApi = {
   },
 
   update: async (id: number, data: DepartmentFormData): Promise<Department> => {
-    const response = await fetch(`${API_BASE_URL}/departments/${id}`, {
+    const response = await fetch(`http://localhost:8080/api/departments/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
@@ -82,7 +88,7 @@ export const departmentApi = {
   },
 
   delete: async (id: number): Promise<void> => {
-    const response = await fetch(`${API_BASE_URL}/departments/${id}`, {
+    const response = await fetch(`http://locahost:8080/api/departments/${id}`, {
       method: "DELETE",
     });
     if (!response.ok) {
