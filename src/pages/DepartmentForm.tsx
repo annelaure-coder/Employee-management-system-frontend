@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,11 +20,21 @@ import { useToast } from "@/hooks/use-toast";
 import { departmentApi } from "@/services/api";
 import { Layout } from "@/components/Layout";
 
+// Zod schema for the department form
 const departmentSchema = z.object({
-  name: z.string().min(1, "Department name is required").max(100, "Name must be less than 100 characters"),
+  departmentName: z
+    .string()
+    .min(1, "Department name is required")
+    .max(100, "Department name must be less than 100 characters"),
 });
 
+// Infer TypeScript type from Zod schema
 type DepartmentFormValues = z.infer<typeof departmentSchema>;
+
+// Type for API payload
+export interface DepartmentFormData {
+  departmentName: string;
+}
 
 export default function DepartmentForm() {
   const { id } = useParams();
@@ -33,29 +43,33 @@ export default function DepartmentForm() {
   const queryClient = useQueryClient();
   const isEditing = Boolean(id);
 
+  // react-hook-form setup
   const form = useForm<DepartmentFormValues>({
     resolver: zodResolver(departmentSchema),
     defaultValues: {
-      name: "",
+      departmentName: "",
     },
   });
 
+  // Fetch department if editing
   const { data: department, isLoading: loadingDepartment } = useQuery({
     queryKey: ["department", id],
     queryFn: () => departmentApi.getById(Number(id)),
     enabled: isEditing,
   });
 
+  // Reset form when department data is loaded
   useEffect(() => {
     if (department) {
       form.reset({
-        name: department.name,
+        departmentName: department.departmentName || "",
       });
     }
   }, [department, form]);
 
+  // Create mutation
   const createMutation = useMutation({
-    mutationFn: departmentApi.create,
+    mutationFn: (data: DepartmentFormData) => departmentApi.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["departments"] });
       toast({
@@ -64,17 +78,18 @@ export default function DepartmentForm() {
       });
       navigate("/departments");
     },
-    onError: () => {
+    onError: (error: any) => {
       toast({
         title: "Error",
-        description: "Failed to create department. Please try again.",
+        description: error.message || "Failed to create department. Please try again.",
         variant: "destructive",
       });
     },
   });
 
+  // Update mutation
   const updateMutation = useMutation({
-    mutationFn: (data: DepartmentFormValues) => departmentApi.update(Number(id), { name: data.name }),
+    mutationFn: (data: DepartmentFormData) => departmentApi.update(Number(id), data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["departments"] });
       toast({
@@ -92,17 +107,22 @@ export default function DepartmentForm() {
     },
   });
 
+  // Handle form submission
   const onSubmit = (data: DepartmentFormValues) => {
-    const formData = { name: data.name };
+    const payload: DepartmentFormData = {
+      departmentName: data.departmentName,
+    };
+
     if (isEditing) {
-      updateMutation.mutate(formData);
+      updateMutation.mutate(payload);
     } else {
-      createMutation.mutate(formData);
+      createMutation.mutate(payload);
     }
   };
 
   const isSubmitting = createMutation.isPending || updateMutation.isPending;
 
+  // Loading state
   if (isEditing && loadingDepartment) {
     return (
       <Layout>
@@ -143,12 +163,12 @@ export default function DepartmentForm() {
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                 <FormField
                   control={form.control}
-                  name="name"
+                  name="departmentName"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Department Name</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., Engineering, Marketing, Sales" {...field} />
+                        <Input placeholder="e.g., HR, Sales, Finance" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
