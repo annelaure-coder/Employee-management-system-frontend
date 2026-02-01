@@ -1,6 +1,6 @@
 export interface Department {
   id: number;
-  name: string;
+  departmentName: string;
 }
 
 export interface Employee {
@@ -23,5 +23,15 @@ export interface EmployeeFormData {
 }
 
 export interface DepartmentFormData {
-  name: string;
+  departmentName: string;
+}
+export interface EmployeeResponse {
+  id: number;
+  firstname: string;
+  lastname: string;
+  email: string;
+  salary: number;
+  imageUrl?: string;
+  departmentName?: string | null;
+  departmentId:number;
 }
