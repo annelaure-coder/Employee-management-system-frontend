@@ -127,7 +127,7 @@ export default function DepartmentList() {
                             <Building2 className="h-4 w-4 text-accent-foreground" />
                           </div>
                           <span className="font-medium text-foreground">
-                            {department.name}
+                            {department.departmentName}
                           </span>
                         </div>
                       </TableCell>
@@ -148,7 +148,7 @@ export default function DepartmentList() {
                               <AlertDialogHeader>
                                 <AlertDialogTitle>Delete Department</AlertDialogTitle>
                                 <AlertDialogDescription>
-                                  Are you sure you want to delete "{department.name}"? This
+                                  Are you sure you want to delete "{department.departmentName}"? This
                                   action cannot be undone. Make sure no employees are
                                   assigned to this department.
                                 </AlertDialogDescription>
