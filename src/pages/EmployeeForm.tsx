@@ -72,12 +72,12 @@ export default function EmployeeForm() {
   useEffect(() => {
     if (employee) {
       form.reset({
-        firstName: employee.firstName,
-        lastName: employee.lastName,
+        firstName: employee.firstname,
+        lastName: employee.lastname,
         email: employee.email,
         imageUrl: employee.imageUrl || "",
         salary: employee.salary,
-        departmentId: employee.department?.id || 0,
+        departmentId: employee.departmentId|| 0,
       });
     }
   }, [employee, form]);
@@ -286,7 +286,7 @@ export default function EmployeeForm() {
                             <SelectContent>
                               {departments.map((dept) => (
                                 <SelectItem key={dept.id} value={dept.id.toString()}>
-                                  {dept.name}
+                                  {dept.departmentName}
                                 </SelectItem>
                               ))}
                             </SelectContent>
